@@ -12,7 +12,7 @@ Paste this into the Terminal (or ask Claude Code to do it for you):
 git clone https://github.com/OWNER/REPO ~/.claude/skills/effects
 ```
 
-Restart Claude Code. The first time you use it, Claude sets it up: about 535 MB of Python packages, a few minutes.
+Restart Claude Code. The first time you use it, Claude asks before it sets up: about 535 MB of Python packages into the skill folder, a few minutes.
 
 You need:
 - Claude Code on a Mac or PC (it runs with your Claude plan),

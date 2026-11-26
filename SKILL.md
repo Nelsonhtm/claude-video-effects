@@ -16,7 +16,7 @@ Original effects by Vibha Ramprakash (github.com/Vibha-Ramprakash/claude-video-e
 All paths below are relative to this skill's folder (the folder this SKILL.md is in). Use its absolute path in commands.
 
 ## 1. First run: set up (once)
-Run `bash scripts/setup.sh`. It prints `READY` when done. If it prints `NEED_FFMPEG` or `NEED_PYTHON`, tell the user what to install and ask before installing anything for them.
+Tell the user the first setup downloads about 535 MB of Python packages into this folder (`.venv`), and ask before you start. Then run `bash scripts/setup.sh`. It prints `READY` when done. If it prints `NEED_FFMPEG` or `NEED_PYTHON`, tell the user what to install and ask before installing anything for them.
 
 Then, if there is no `brand.json` in this folder, ask once: "What's your brand colour (a hex like #E11D48) and your Instagram handle? Or point me to a brand file and I'll take the colour from it. Skip to keep the default teal." Write their answer as `brand.json`, for example `{"accent": "#E11D48", "handle": "yourhandle", "name": "Your Name"}` (see `brand.example.json`). If they skip, write nothing.
 
