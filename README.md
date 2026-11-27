@@ -42,13 +42,13 @@ Drag your video into Claude Code and type what you want:
 /effects lineup with DRAFT, CHECK, RENDER
 ```
 
-Claude saves a few check frames first, moves anything that covers your face, then renders `yourvideo_effects.mp4` next to your original. Your audio stays as it was. Watch it before you post.
+Claude saves a few check frames first, moves anything that covers your face, then renders `yourvideo_effects.mp4` next to your original. Your audio stays as it was. To land an effect on a spoken word, Claude first asks to download a speech model (about 145 MB, once, into the skill folder). Watch it before you post.
 
 ## How it works
 
 1. A face detector (YuNet) finds your face on every frame, and a segmenter (MediaPipe Selfie Segmenter) cuts you out from the background.
 2. Each effect is drawn in layers, behind you or around your face, never over it.
-3. ffmpeg writes the new video and copies your audio across.
+3. ffmpeg writes the new video and keeps your audio.
 
 Nothing is uploaded. It all runs on your computer.
 
@@ -63,4 +63,4 @@ Nothing is uploaded. It all runs on your computer.
 
 The 51 effects are by [Vibha Ramprakash](https://github.com/Vibha-Ramprakash/claude-video-effects) (MIT). This copy adds the 2.5D look, the brand setting and fixes: see [CHANGES.md](CHANGES.md).
 
-Face tracking: [OpenCV YuNet](https://github.com/opencv/opencv_zoo) (MIT). Person cut-out: [MediaPipe Selfie Segmenter](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) (Apache 2.0). Fonts: Archivo Black, Instrument Serif, Space Mono, Inter, Anton, Montserrat and Playfair Display (SIL OFL) and Permanent Marker (Apache 2.0); licences are in `fonts/`. Everything else: MIT, see [LICENSE](LICENSE).
+Face tracking: [OpenCV YuNet](https://github.com/opencv/opencv_zoo) (MIT). Person cut-out: [MediaPipe Selfie Segmenter](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) (Apache 2.0). Fonts: Archivo Black, Instrument Serif, Space Mono, Inter, Anton, Montserrat and Playfair Display (SIL OFL) and Permanent Marker (Apache 2.0); licences are in `fonts/`. Word timing: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) with OpenAI Whisper base (MIT), downloaded on first use. The glass look follows [liquid-glass-js](https://github.com/dashersw/liquid-glass-js) (MIT) and React Bits' GlassSurface. Model licences are in `models/`. Everything else: MIT, see [LICENSE](LICENSE).

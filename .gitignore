@@ -6,3 +6,4 @@ brand.json
 *_effects.json
 *.words.json
 fx_private.py
+models/whisper/

@@ -2,7 +2,8 @@
 """Find when each word is said, so effects can land on the right word.
 
 usage: python words.py input.mp4            -> prints "12.34  word" lines and saves input.words.json
-Uses faster-whisper (installed into the skill's .venv on first run). On a Mac with mlx-whisper installed, that is used instead.
+Uses faster-whisper (installed into the skill's .venv by setup). Its speech model (Whisper base, about 145 MB) downloads once,
+into models/whisper/ inside the skill folder. If mlx-whisper is installed in the venv, that is used instead (its model is larger).
 """
 import json, os, sys
 
@@ -18,7 +19,8 @@ except ImportError:
         from faster_whisper import WhisperModel
     except ImportError:
         sys.exit('NEED_WHISPER: faster-whisper is not in the venv (it is pinned in requirements.txt); rerun scripts/setup.sh. No runtime install.')
-    model = WhisperModel(os.environ.get('WHISPER_MODEL', 'base'), device='cpu', compute_type='int8')
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'models', 'whisper')
+    model = WhisperModel(os.environ.get('WHISPER_MODEL', 'base'), device='cpu', compute_type='int8', download_root=root)
     segs, _ = model.transcribe(src, word_timestamps=True, vad_filter=True)
     words = [{'w': w.word.strip(), 's': round(w.start, 2), 'e': round(w.end, 2)} for s in segs for w in (s.words or [])]
 

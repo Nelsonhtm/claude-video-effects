@@ -5,7 +5,7 @@ It is shading on a flat sprite, not geometry.
 
 Self-check: python solid3d.py
 """
-import json, os, re
+import json, os, re, sys
 import numpy as np
 import cv2
 from PIL import Image
@@ -39,9 +39,19 @@ LOOKS = {
 }
 
 
+def hex6(h, fallback=None):
+    """'#0D9488', '0d9488' or '#0D9' -> (r, g, b) 0-255. Anything else (a colour name, None): fallback, with a warning."""
+    s = str(h).strip().lstrip('#') if h is not None else ''
+    if re.fullmatch(r'[0-9A-Fa-f]{3}', s): s = ''.join(ch * 2 for ch in s)
+    if re.fullmatch(r'[0-9A-Fa-f]{6}', s): return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+    fb = fallback if fallback is not None else hex6(HOUSE_HEX)
+    if h is not None: print(f'colour {h!r} is not a hex colour like #E11D48, using #{bytes(fb).hex().upper()}', file=sys.stderr)
+    return fb
+
+
 def hexrgb(h):
     if isinstance(h, (list, tuple)): return np.array(h[:3], np.float32) / 255.0
-    h = str(h).lstrip('#'); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255.0
+    return np.array(hex6(h, hex6(TEAL_HEX)), np.float32) / 255.0
 
 
 TEAL = hexrgb(TEAL_HEX)

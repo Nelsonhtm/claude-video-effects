@@ -1,6 +1,6 @@
 ---
 name: effects
-description: Face-tracked video effects for a talking-head clip (one person facing the camera), rendered on this computer with Python, MediaPipe and ffmpeg. Use when the user types /effects or names one of the effects below.
+description: Face-tracked video effects for a talking-head clip (one person facing the camera), rendered on this computer with Python, MediaPipe and ffmpeg. Use when the user types /effects, or asks to add an effect, overlay, orbit, scribble, comment box, word behind them or similar motion graphics to a video of themselves talking.
 ---
 
 # Effects: 51 video effects for a talking-head clip
@@ -11,21 +11,21 @@ Original effects by Vibha Ramprakash (github.com/Vibha-Ramprakash/claude-video-e
 
 **The look.** 32 effects render in a 2.5D look by default (`scripts/solid3d.py`): display type and solid objects are brushed metal with a bevel, an extrusion, a contact shadow and a slow reflection; cards and image cards get a real edge and a contact shadow; ink strokes stay flat ink on a soft shadow; UI imitations (comment-box, tap, dot-reveal) only take the accent colour. It is shading on flat images, not 3D models. `solid=0` gives the original flat effect and `sweep=0` holds the reflection still. An explicit `color` always wins.
 
-**Brand (brand.json).** The accent colour, and the handle shown in comment-box's reply, come from `brand.json` in this folder. Wherever the table below says #0D9488, read: the brand accent, else deep teal #0D9488. With no `brand.json`, the accent is #0D9488 and no handle is shown.
+**Brand (brand.json).** The accent colour comes from `brand.json` in this folder, and its `handle` and `name` fill comment-box's reply, reel-frame, glass-widgets, pastel-word, profile-wall and headline-wall. Wherever the table below says #0D9488, read: the brand accent, else deep teal #0D9488. With no `brand.json`, the accent is #0D9488 and no handle is shown.
 
 All paths below are relative to this skill's folder (the folder this SKILL.md is in). Use its absolute path in commands.
 
 ## 1. First run: set up (once)
 Tell the user the first setup downloads about 535 MB of Python packages into this folder (`.venv`), and ask before you start. Then run `bash scripts/setup.sh`. It prints `READY` when done. If it prints `NEED_FFMPEG` or `NEED_PYTHON`, tell the user what to install and ask before installing anything for them.
 
-Then, if there is no `brand.json` in this folder, ask once: "What's your brand colour (a hex like #E11D48) and your Instagram handle? Or point me to a brand file and I'll take the colour from it. Skip to keep the default teal." Write their answer as `brand.json`, for example `{"accent": "#E11D48", "handle": "yourhandle", "name": "Your Name"}` (see `brand.example.json`). If they skip, write nothing.
+Then, if there is no `brand.json` in this folder, ask once: "What's your brand colour (a hex like #E11D48) and your Instagram handle? Or point me to a brand file and I'll take the colour from it. Skip to keep the default teal." Write their answer as `brand.json`, for example `{"accent": "#E11D48", "handle": "yourhandle", "name": "Your Name"}` (see `brand.example.json`). Leave out any field they skip (never write null). If they skip it all, write nothing.
 
 ## 2. Get the video and the effect
 - Video: the user drags the file into the chat, or gives a path. A vertical phone video works best.
 - Effect: from `/effects <name>`, or from what they describe. Match their words to the table below. Unsure? Show them the list.
 
 ## 3. Find the timing
-- If they say "on the word X" or "when I say ...", run `.venv/bin/python scripts/words.py <video>` and use those times.
+- If they say "on the word X" or "when I say ...", run `.venv/bin/python scripts/words.py <video>` and use those times. The first time, ask before running it: it downloads a speech model (about 145 MB) into `models/whisper/` in this folder, and it saves `<video>.words.json` next to their video.
 - If they give no timing, apply the effect for the whole clip, or ask which part (one short question).
 - Short windows look best: 1.5 to 4 seconds per effect.
 
@@ -37,8 +37,8 @@ Then, if there is no `brand.json` in this folder, ask once: "What's your brand c
      {"fx": "backdrop-word", "start": 14.0, "end": 16.3, "text": "CLAUDE"}
    ]}
    ```
-2. Check frames first (fast): `.venv/bin/python scripts/fx.py --plan <plan.json> <video> <folder>/check.png --still 4.5,15.2`, using the middle of each effect. Look at the PNGs yourself. Fix the text, timing or options if something looks off (covers the face, cut off by the edge, unreadable).
-3. Render: `.venv/bin/python scripts/fx.py --plan <plan.json> <video> <video-name>_effects.mp4`. The output keeps their original audio. It renders at 1080p by default; add `--width 2160` for 4K (slower).
+2. Check frames first (fast): `.venv/bin/python scripts/fx.py --plan <plan.json> <video> /tmp/effects-check.png --still 4.5,15.2`, using the middle of each effect. Look at the PNGs yourself, then delete them. Fix the text, timing or options if something looks off (covers the face, cut off by the edge, unreadable).
+3. Render: `.venv/bin/python scripts/fx.py --plan <plan.json> <video> <video-name>_effects.mp4` (if that file already exists, ask before overwriting it or pick a new name). The output keeps their original audio. It renders at 1080p by default; add `--width 2160` for 4K (slower).
 4. Tell them where the file is. Remind them in one line to watch it before posting: it drafts, they approve.
 
 A single effect needs no plan: `.venv/bin/python scripts/fx.py orbit <video> <out.mp4> --start 3 --end 6 --text "..." --opt key=value`.

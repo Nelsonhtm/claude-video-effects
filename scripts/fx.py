@@ -55,7 +55,7 @@ def ramp(c, e, t_in=0.25, t_out=0.2): return clamp(c.lt / t_in) * clamp((e.d - c
 def rgb(v, default):
     if v is None: return default
     if isinstance(v, (list, tuple)): return tuple(int(x) for x in v[:3])
-    v = str(v).lstrip('#'); return tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+    return s3.hex6(v, tuple(default))
 
 
 _fc = {}
@@ -235,7 +235,7 @@ def sweep_pos(c, e):
 
 # ---------- the house look: shared by every converted effect (see the effects-skills CONTRACT.md) ----------
 TEAL8 = tuple(int(s3.TEAL_HEX[i:i + 2], 16) for i in (1, 3, 5))  # the accent: brand.json, else deep teal #0D9488
-HANDLE = str(s3.BRAND.get('handle', '')).lstrip('@'); NAME = str(s3.BRAND.get('name', ''))
+HANDLE = str(s3.BRAND.get('handle') or '').strip().lstrip('@'); NAME = str(s3.BRAND.get('name') or '').strip()  # null or missing: blank, never 'None'
 AT = '@' + HANDLE if HANDLE else ''
 
 
@@ -634,7 +634,7 @@ def fx_todo(c, e):
         y = pad + lh * (i + 1); bx = lh * 0.42
         d.rounded_rectangle([pad, y + lh * 0.12, pad + bx, y + lh * 0.12 + bx], 6, outline=(160, 160, 160, 255), width=3)
         d.text((pad + bx * 1.5, y + lh * 0.1), it, font=f, fill=INK + (255,))
-        if c.lt >= ticks[i]:
+        if i < len(ticks) and c.lt >= ticks[i]:
             k = ease_out((c.lt - ticks[i]) / 0.25)
             d.rounded_rectangle([pad, y + lh * 0.12, pad + bx, y + lh * 0.12 + bx], 6, fill=(52, 199, 89, 255))
             d.line([(pad + bx * .22, y + lh * .12 + bx * .52), (pad + bx * .42, y + lh * .12 + bx * .74), (pad + bx * .8, y + lh * .12 + bx * .28)], fill=(255, 255, 255, 255), width=4)
@@ -840,7 +840,7 @@ def fx_reel_frame(c, e):
     c.fx, c.fy, c.fw = x0 + c.fx * s, y0 + c.fy * s, c.fw * s
     ic = cached(e, 'ic', lambda: shadowed(reel_icons(c.W * 0.075), 6, 2, 120))
     comp(c, ic, x0 + iw - ic.width - c.W * 0.01, y0 + ih * 0.52, k)
-    hdl = text_img(e.o.get('text', '@your.handle'), c.W * 0.032, 'ui', (255, 255, 255), shadow=4)
+    hdl = text_img(e.o.get('text', AT or '@your.handle'), c.W * 0.032, 'ui', (255, 255, 255), shadow=4)
     comp(c, hdl, x0 + c.W * 0.03, y0 + ih - hdl.height - c.W * 0.04, k)
 
 
@@ -1189,7 +1189,7 @@ def fx_red_collage(c, e):
     w = cached(e, 'w', lambda: fit_text(e.o.get('text', 'EDIT').upper(), c.W * 0.98, 'uib', 700, fill=red, glow=(red, 34)))
     s = 1.12 - 0.12 * ease_out(c.lt / 0.4)
     place(c, w, c.W / 2, max(w.height * 0.42, c.fy - c.fw * 1.05), s, 0, clamp(c.lt / 0.12) * al, behind=True)
-    lines = e.o.get('lines', 'ONE CLIP.|22 EFFECTS.|ZERO APPS.').split('|')
+    lines = e.o.get('lines', 'ONE CLIP.|51 EFFECTS.|ZERO APPS.').split('|')
     size = cached(e, 'sz', lambda: lines_fit(lines, c.W * 0.8, 'uib', int(c.W * 0.14)))
     y = max(c.H * 0.5, c.fy + c.fw * 1.55)
     for j, ln in enumerate(lines):
@@ -2373,8 +2373,8 @@ def fx_over_the_shoulder_zoom(c, e):
     k1 = clamp((p - 0.42) / 0.065) * (1 - clamp((p - 0.66) / 0.055)); k2 = clamp((p - 0.84) / 0.065)
     if k1 <= 0 and k2 <= 0: return
     me, m = c.img.copy(), c.m[..., None]
-    a, b = (e.o.get('text') or 'Views · this reel|Top reels · total').split('|')[:2]
-    va, vb = (str(e.o.get('to') or '197K|672K')).split('|')[:2]
+    a, b = ((e.o.get('text') or 'Views · this reel|Top reels · total').split('|') + ['Top reels · total'])[:2]
+    va, vb = ((str(e.o.get('to') or '197K|672K')).split('|') + ['672K'])[:2]
     glass_graph(c, c.W * 0.43, c.H * 0.255, k1, clamp((p - 0.45) / 0.17), a, va, 'line')
     glass_graph(c, c.W * 0.57, c.H * 0.255, k2, clamp((p - 0.86) / 0.14), b, vb, 'bars')
     c.img = c.img * (1 - m) + me * m   # your head stays in front of the cards
@@ -2773,8 +2773,10 @@ def main():
         d['fx'] = ALIASES.get(d['fx'].lower().lstrip('/'), d['fx'].lower().lstrip('/'))
         if d['fx'] in LOOK_NAMES: d['fx'], look = LOOK_NAMES[d['fx']]; d.setdefault('look', look)
         if d['fx'] not in EFFECTS: sys.exit(f"Unknown effect '{d['fx']}'. Run --list to see all {len(EFFECTS)}.")
+    src, dst = os.path.abspath(src), os.path.abspath(dst)  # a name starting with '-' or a URL is never read as an ffmpeg flag or a network source
+    if not os.path.isfile(src): sys.exit(f'No video file at {src}')
     fr, fps, dur, sw, sh = probe(src)
-    for d in plan: d['end'] = min(float(d['end']), dur)
+    for d in plan: d['start'] = float(d.get('start') or 0.0); d['end'] = min(float(d['end']) if d.get('end') is not None else dur, dur)  # no timing: the whole clip
     if sw <= sh: W = a.width; H = int(round(a.width * sh / sw / 2)) * 2
     else: H = a.width; W = int(round(a.width * sw / sh / 2)) * 2
     aw = 540 if sw <= sh else int(round(540 * sw / sh / 2)) * 2; ah = int(round(aw * sh / sw / 2)) * 2
@@ -2818,12 +2820,16 @@ def main():
                 c.lt = t - f.start; EFFECTS[f.name][0](c, f)
             frame = (np.clip(c.img, 0, 1) * 255 + 0.5).astype(np.uint8)
         if stills is not None:
-            out = dst if len(stills) == 1 else dst.replace('.png', f'_{t:.2f}.png')
+            root, ext = os.path.splitext(dst); out = dst if len(stills) == 1 else f'{root}_{t:.2f}{ext or ".png"}'
             cv2.imwrite(out, cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)); print('saved', out)
         else:
-            enc.stdin.write(frame.tobytes())
+            try: enc.stdin.write(frame.tobytes())
+            except BrokenPipeError: sys.exit(f'ffmpeg failed (exit {enc.wait()}); could not write {dst}')
             if i % int(fps * 5) == 0: print(f'  {t:5.1f}s / {dur:.1f}s', flush=True)
-    if enc: enc.stdin.close(); enc.wait(); print('Done:', dst)
+    if enc:
+        enc.stdin.close(); rc = enc.wait()
+        if rc: sys.exit(f'ffmpeg failed (exit {rc}); {dst} is not a finished video')
+        print('Done:', dst)
 
 
 if __name__ == '__main__':
