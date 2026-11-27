@@ -1840,14 +1840,14 @@ def comment_sheet(c, e):
             ra = int(255 * clamp(rk * 1.5)); ry = 226 * u + (1 - rk) * 16 * u; rx = 88 * u
             fc = face_chip(c, e, 34 * u); fc.putalpha(fc.split()[3].point(lambda v: v * ra // 255)); sheet.alpha_composite(fc, (int(rx), int(ry)))
             d.text((rx + 46 * u, ry + 8 * u), handle, font=font('uib', fz(18)), fill=white[:3] + (ra,), anchor='lm')
-            d.text((rx + 46 * u + (font('uib', fz(18)).getlength(handle) + 10 * u if handle or up else 0), ry + 8 * u), 'Author', font=font('uim', fz(16)), fill=grey[:3] + (ra,), anchor='lm')
+            d.text((rx + 46 * u + (font('uib', fz(18)).getlength(handle) + 10 * u if handle else 0), ry + 8 * u), 'Author', font=font('uim', fz(16)), fill=grey[:3] + (ra,), anchor='lm')
             d.text((rx + 46 * u, ry + 36 * u), reply, font=font('uim', fz(22)), fill=white[:3] + (ra,), anchor='lm')
             gift = emoji('🎁', 24 * u)
             if gift is not None:
                 g2 = gift.copy(); g2.putalpha(g2.split()[3].point(lambda v: v * ra // 255))
                 sheet.alpha_composite(g2, (int(rx + 52 * u + font('uim', fz(22)).getlength(reply)), int(ry + 36 * u - g2.height / 2)))
             ck = ease_back((c.lt - t_rep - 0.12) / 0.3)
-            if ck > 0 and (chip or up):
+            if ck > 0 and chip:
                 ct = text_img(chip, fz(19), 'uib', (20, 20, 22)); lk = emoji('🔗', fz(20))
                 cw_ = ct.width + (lk.width + 4 * u if lk is not None else 0) + 10 * u
                 cp = rrect(cw_, ct.height * 0.9, ct.height * 0.45, accent(e, YELLOW) + (255,))  # the link chip: teal in the house look, yellow with solid=0
@@ -1869,7 +1869,7 @@ def comment_sheet(c, e):
         d.text((104 * u, iy + 24 * u), typed, font=font('uib', fz(26)), fill=white, anchor='lm')
         if int(c.lt * 4) % 2: d.rectangle([104 * u + font('uib', fz(26)).getlength(typed) + 3 * u, iy + 10 * u, 106 * u + font('uib', fz(26)).getlength(typed) + 3 * u, iy + 38 * u], fill=(0, 149, 246, 255))
     else:
-        d.text((104 * u, iy + 24 * u), f'Add a comment for {handle}' if handle or up else 'Add a comment...', font=font('uim', fz(20)), fill=grey, anchor='lm')
+        d.text((104 * u, iy + 24 * u), f'Add a comment for {handle}' if handle else 'Add a comment...', font=font('uim', fz(20)), fill=grey, anchor='lm')
     pressed = t_post - 0.08 <= c.lt < t_post
     d.text((sw - 44 * u, iy + 24 * u), 'Post', font=font('uib', fz(23)), fill=(blue if typed else (70, 110, 160, 255)) if not pressed else (140, 200, 255, 255), anchor='rm')
     sheet = shadowed(sheet, 22, 10, 120)
