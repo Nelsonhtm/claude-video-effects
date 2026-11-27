@@ -4,18 +4,20 @@ Type `/effects orbit` in Claude Code and your reels circle your head. Type `/eff
 
 ![11 of the effects, and the same lineup in a custom brand colour (last tile)](assets/preview.jpg)
 
+All 51, with what each one does and its options: [the effects table in SKILL.md](SKILL.md#the-51-effects).
+
 ## Install
 
 Paste this into the Terminal (or ask Claude Code to do it for you):
 
 ```bash
-git clone https://github.com/OWNER/REPO ~/.claude/skills/effects
+git clone https://github.com/Nelsonhtm/claude-video-effects ~/.claude/skills/effects
 ```
 
 Restart Claude Code. The first time you use it, Claude asks before it sets up: about 535 MB of Python packages into the skill folder, a few minutes.
 
 You need:
-- Claude Code on a Mac or PC (it runs with your Claude plan),
+- Claude Code on a Mac or Linux (it runs with your Claude plan; the setup is a bash script, so on Windows run it inside WSL),
 - Python 3.10 or newer and ffmpeg (Claude tells you if either is missing),
 - a video with one person facing the camera. Vertical phone video works best.
 
