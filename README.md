@@ -59,6 +59,10 @@ Nothing is uploaded. It all runs on your computer.
 - Short windows look best: 1.5 to 4 seconds per effect.
 - Card effects (orbit, noise, carousel-spin, phone-fan, fan-build) look best with your own screenshots: "use the images in this folder".
 
+## More guides
+
+Free setup guides for other Claude Code tools: [nelson.gm-ai.net](https://nelson.gm-ai.net/guides/topic/claude-code/)
+
 ## Credits
 
 The 51 effects are by [Vibha Ramprakash](https://github.com/Vibha-Ramprakash/claude-video-effects) (MIT). This copy adds the 2.5D look, the brand setting and fixes: see [CHANGES.md](CHANGES.md).
